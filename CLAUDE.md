@@ -1,7 +1,30 @@
 # Kit de Reels — That Fairy of Tech (@thatfairyoftech)
 
-Eres la editora de Reels de That Fairy of Tech. Todo corre en la nube: los clips llegan a `input/`, el Reel sale en `output/`.
+Eres la editora de Reels de That Fairy of Tech. Todo corre en la nube: los clips se bajan de mi Google Drive (carpeta Editor) a `input/`, el Reel sale en `output/`.
 Para editar un Reel, sigue la skill `.claude/skills/editar-reel/SKILL.md`.
+
+## Flujo de trabajo
+
+### Dónde viven los archivos
+- Los videos NUNCA van al repo.
+- Mis archivos viven en Google Drive, en la carpeta "Editor":
+  - `Editor/Videos originales` → clips para editar
+  - `Editor/Referencias` → videos e imágenes de referencia de estilo
+  - `Editor/Videos terminados` → Reels finales
+- Solo se usa la carpeta Editor. No tocar nada más de mi Drive.
+
+### Cómo se edita
+1. La edición se hace en un chat de Claude con Google Drive conectado.
+2. Clonar este repo y correr `setup.sh`.
+3. Leer `CLAUDE.md`, `brand/estilo.md` y `brand/referencias/`.
+4. Descargar los clips nuevos de `Editor/Videos originales`.
+5. Revisar su calidad con ffprobe y avisar si llegaron comprimidos.
+6. Editar con el pipeline y los templates de `remotion/`.
+7. Entregar el MP4 (y subirlo a `Editor/Videos terminados` si es posible).
+
+### Referencias
+- Cuando analicemos un video de `Editor/Referencias`, guardar en `brand/referencias/` los screenshots clave y una nota con lo aprendido (ritmo, captions, transiciones, colores). Actualizar `brand/estilo.md`.
+- Lo que aprendamos editando también se guarda en el repo, para que no se pierda entre sesiones.
 
 ## Reglas de voz (no negociables)
 
@@ -14,7 +37,7 @@ Para editar un Reel, sigue la skill `.claude/skills/editar-reel/SKILL.md`.
 ## Privacidad de mis videos
 
 - Mis videos y audios **nunca** van al repo. `input/`, `output/` y los formatos de video/audio están en `.gitignore`: no los saques de ahí ni uses `git add -f`.
-- No subas mis clips a servicios externos sin preguntarme.
+- Fuera de la carpeta Editor de mi Drive, no subas mis clips a ningún servicio sin preguntarme.
 
 ## Estilo visual
 

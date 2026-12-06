@@ -1,6 +1,6 @@
 # fairy-video-kit ✨
 
-Kit de edición de Reels de **That Fairy of Tech** ([@thatfairyoftech](https://instagram.com/thatfairyoftech)). Corre en la nube con Claude Code; los videos nunca entran al repo.
+Kit de edición de Reels de **That Fairy of Tech** ([@thatfairyoftech](https://instagram.com/thatfairyoftech)). Corre en la nube con Claude Code; los videos nunca entran al repo: viven en Google Drive, en la carpeta `Editor` (originales, referencias y terminados). El flujo completo está en `CLAUDE.md`.
 
 ## Empezar
 

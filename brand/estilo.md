@@ -8,6 +8,14 @@ Guía visual y de edición de los Reels. Lo que está marcado como _pendiente_ l
 - **Idioma:** Spanglish tal cual hablo, en voz y en captions.
 - **Sensación visual:** _pendiente: 3 palabras (ej. mágica, luminosa, cercana)._
 
+## Mensaje de marca
+
+- **Marca:** That Fairy of Tech · [@thatfairyoftech](https://www.instagram.com/thatfairyoftech/). El Instagram es la referencia principal de la marca.
+- **Frase de marca:** "Be your own fairy godmother". Es la idea central: ser tu propia hada madrina en tu camino en tech. Se puede usar en cierres, ganchos o textos en pantalla (en inglés, tal cual).
+- **De qué trata:** acompañarla mientras se adapta al mundo Big Tech, siendo ingeniera latina, contado como historia ("Come with me…").
+- **Cómo se habla:** en primera persona, cercana, invitando a la comunidad a participar ("What do you want to see here?").
+- **Series en historias destacadas:** "season 1" y "Silicon Hills".
+
 ## Colores
 
 Paleta de mi marca personal, sacada de mi perfil de Instagram: vino y burdeos con rosa blush y un rosa fuerte de acento, sobre negro. Viven en `brand.json`.

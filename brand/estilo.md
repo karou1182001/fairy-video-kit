@@ -10,20 +10,32 @@ Guía visual y de edición de los Reels. Lo que está marcado como _pendiente_ l
 
 ## Colores
 
-Viven en `brand.json` (son placeholders hasta tener los reales).
+Paleta de mi marca personal, sacada de mi perfil de Instagram: vino y burdeos con rosa blush y un rosa fuerte de acento, sobre negro. Viven en `brand.json`.
 
-| Uso | Clave en brand.json | Placeholder |
-|---|---|---|
-| Principal | `primary` | `#B57BFF` |
-| Secundario | `secondary` | `#FF8AD8` |
-| Acento / palabra resaltada | `accent`, `captionHighlight` | `#FFE066` |
-| Fondo de intro y outro | `background` | `#1A1033` |
-| Texto | `text` | `#FFFFFF` |
+| Color | Hex | Uso | Clave en brand.json |
+|---|---|---|---|
+| Vino | `#65171A` | Color principal: fondos de posts con frase, bordes | `primary` |
+| Burdeos profundo | `#370000` | Fondo de intro y outro | `background` |
+| Rosa blush | `#EBD1D8` | Fondos claros, botón del CTA, barra del lower third | `accent` |
+| Rosa fuerte | `#F082C4` | Acento: palabra resaltada en captions, mi nombre, detalles | `secondary`, `captionHighlight` |
+| Crema rosado | `#FFD6D5` | Texto sobre vino | `cream` |
+| Negro | `#000000` | Fondos oscuros, borde de captions | `black`, `captionStroke` |
+| Blanco | `#FFFFFF` | Texto de captions sobre video | `text` |
+
+Combinaciones que ya uso en mi perfil:
+- Texto crema en mayúsculas espaciadas sobre vino ("Be your own fairy godmother").
+- Fondo rosa blush con letras oscuras y anotaciones a mano ("Get to know me").
+- Mi nombre en rosa fuerte, letra alta y condensada, sobre foto.
 
 ## Tipografía
 
-- **Títulos y captions:** _pendiente_ (archivo en `fonts/`, nombre en `brand.json → fonts.displayFile`).
-- **Texto secundario:** _pendiente_ (`fonts.bodyFile`).
+Lo que se ve en mi perfil (nombres exactos _pendientes_):
+- **Display condensada y gruesa**, en mayúsculas ("GET TO KNOW ME").
+- **Serif alta y condensada** para mi nombre, en rosa fuerte ("MARIA ZAPATA").
+- **Mayúsculas finas con mucho espaciado** para frases ("BE YOUR OWN FAIRY GODMOTHER").
+- **Letra manuscrita** para anotaciones y preguntas ("What do you want to see here?").
+
+Cuando tenga los archivos: van en `fonts/` y su nombre en `brand.json → fonts.displayFile` / `fonts.bodyFile`.
 
 ## Captions
 

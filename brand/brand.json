@@ -1,14 +1,16 @@
 {
-  "_nota": "PLACEHOLDERS: reemplaza con los colores y fuentes reales de That Fairy of Tech.",
+  "_nota": "Colores reales sacados del perfil de Instagram (dic 2026). Fuentes y logo siguen siendo placeholders.",
   "name": "That Fairy of Tech",
   "handle": "@thatfairyoftech",
   "colors": {
-    "primary": "#B57BFF",
-    "secondary": "#FF8AD8",
-    "accent": "#FFE066",
-    "background": "#1A1033",
+    "primary": "#65171A",
+    "secondary": "#F082C4",
+    "accent": "#EBD1D8",
+    "background": "#370000",
     "text": "#FFFFFF",
-    "captionHighlight": "#FFE066",
+    "cream": "#FFD6D5",
+    "black": "#000000",
+    "captionHighlight": "#F082C4",
     "captionStroke": "#000000"
   },
   "fonts": {

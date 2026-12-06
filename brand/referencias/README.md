@@ -4,4 +4,4 @@ Capturas (`.png`, `.jpg`) o enlaces de Reels y estilos que me gustan. Los videos
 
 | Referencia | Qué me gusta |
 |---|---|
-| _pendiente_ | |
+| [perfil-instagram.md](perfil-instagram.md) | Paleta vino + rosa y la tipografía de mis portadas fijadas |

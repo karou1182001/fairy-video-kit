@@ -1,0 +1,22 @@
+{
+  "_nota": "PLACEHOLDERS: reemplaza con los colores y fuentes reales de That Fairy of Tech.",
+  "name": "That Fairy of Tech",
+  "handle": "@thatfairyoftech",
+  "colors": {
+    "primary": "#B57BFF",
+    "secondary": "#FF8AD8",
+    "accent": "#FFE066",
+    "background": "#1A1033",
+    "text": "#FFFFFF",
+    "captionHighlight": "#FFE066",
+    "captionStroke": "#000000"
+  },
+  "fonts": {
+    "display": "sans-serif",
+    "body": "sans-serif",
+    "_files": "Opcional: pon .ttf/.otf en brand/fonts/ y escribe aquí el nombre del archivo, ej. \"Poppins-Bold.ttf\"",
+    "displayFile": null,
+    "bodyFile": null
+  },
+  "logo": "logo.svg"
+}

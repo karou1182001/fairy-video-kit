@@ -1,0 +1,16 @@
+{
+  "name": "fairy-reels-remotion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-brand": "node scripts/sync-brand.mjs",
+    "studio": "npm run sync-brand && remotion studio src/index.ts",
+    "render": "npm run sync-brand && remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  }
+}

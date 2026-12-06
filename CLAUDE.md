@@ -20,6 +20,7 @@ Para editar un Reel, sigue la skill `.claude/skills/editar-reel/SKILL.md`.
 
 - Formato: vertical 1080x1920, 30 fps, H.264 + AAC.
 - Colores, logo y fuentes vienen de `brand/brand.json` (por ahora son placeholders). No pongas colores "a mano" en las plantillas.
+- Antes de editar, lee `brand/estilo.md` y mira `brand/referencias/`. Si decido algo nuevo de estilo, propón agregarlo a `estilo.md`.
 - Zona segura de Instagram: nada importante en los 250 px de arriba, los ~400 px de abajo ni los ~150 px de la derecha (ahí van los íconos).
 - El gancho va primero: el intro con logo es opcional (`--intro`) y por defecto no se usa. El outro con CTA "Sígueme en @thatfairyoftech" sí va siempre, salvo que yo diga lo contrario.
 
@@ -30,5 +31,5 @@ Para editar un Reel, sigue la skill `.claude/skills/editar-reel/SKILL.md`.
 | `setup.sh` | Instala todo en una sesión nueva (FFmpeg, Node 22, Remotion, HyperFrames, yt-dlp, faster-whisper "small"). |
 | `pipeline/edit_reel` | Clips → normalizar → quitar silencios → transcribir → `.srt` → render vertical. `--help` para opciones. |
 | `remotion/` | Plantillas: `Intro`, `Captions` (animados), `LowerThird`, `Outro` y `Reel` (todo junto). |
-| `brand/` | Logo, colores y fuentes. |
+| `brand/` | Logo, colores, fuentes, `estilo.md` (guía de estilo) y `referencias/`. |
 | `input/`, `output/` | Clips y resultados (ignorados por git). |

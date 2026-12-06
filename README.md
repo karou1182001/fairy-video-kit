@@ -23,9 +23,9 @@ pipeline/edit_reel --name mi-reel --lower-third "Mi primer trabajo en tech"
 
 ```
 setup.sh              instalador (FFmpeg, Node 22, Remotion, HyperFrames, yt-dlp, faster-whisper)
-pipeline/edit_reel    el pipeline completo
+pipeline/edit_reel    el pipeline completo (funciones en pipeline/reelkit.py)
 remotion/             plantillas: Intro, Captions, LowerThird, Outro, Reel
-brand/                logo, colores y fuentes (placeholders por ahora)
+brand/                logo, colores, fuentes, estilo.md y referencias/ (placeholders por ahora)
 input/  output/       tus clips y resultados (ignorados por git)
 CLAUDE.md             reglas de voz y estilo
 .claude/skills/editar-reel/   el proceso paso a paso para Claude

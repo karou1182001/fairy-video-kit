@@ -21,13 +21,15 @@ export const Outro: React.FC<{cta?: string}> = ({cta = `Sígueme en ${brand.hand
       <div
         style={{
           marginTop: 60,
+          maxWidth: 900,
           padding: '28px 56px',
-          borderRadius: 999,
+          borderRadius: 72,
           background: colors.accent,
           color: colors.background,
           fontFamily: fonts.display,
           fontWeight: 900,
-          fontSize: 66,
+          fontSize: 60,
+          lineHeight: 1.2,
           textAlign: 'center',
           transform: `scale(${ctaIn * pulse})`,
           boxShadow: `0 0 60px ${colors.secondary}88`,

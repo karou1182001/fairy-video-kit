@@ -5,7 +5,7 @@ description: Editar un Reel de Instagram para That Fairy of Tech a partir de los
 
 # Editar un Reel
 
-Antes de empezar, relee las reglas de voz de `CLAUDE.md`: las captions son Spanglish tal cual ella habla, sin reescribir nada.
+Antes de empezar, relee las reglas de voz de `CLAUDE.md` (las captions son Spanglish tal cual ella habla, sin reescribir nada) y la guía `brand/estilo.md`.
 
 ## 1. Preparar el entorno
 

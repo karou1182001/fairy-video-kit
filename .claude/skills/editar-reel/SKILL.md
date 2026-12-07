@@ -85,6 +85,15 @@ Opciones útiles (`pipeline/edit_reel --help` para todas):
 | `--fit blur` | Para clips horizontales. |
 | `--engine ffmpeg` | Captions simples con FFmpeg (si Remotion falla, el pipeline cae aquí solo). |
 
+## 4b. Elegir un look
+
+Además del pipeline básico (captions de voz), hay 3 looks guardados (ver la tabla "Looks guardados" en `brand/estilo.md`):
+- **Kinético**: `pipeline/estilos/look_kinetico.py`.
+- **Tutorial de cine**: `pipeline/estilos/look_tutorial.py` con pantallas de `pipeline/estilos/pantallas/` o su grabación de pantalla.
+- **Tarjetas**: composición Remotion `ReferenciasDemo` (assets en `remotion/public/demo/`, que no va al repo).
+
+Pregúntale qué look quiere si no lo dice. Los textos y tiempos dentro de cada script son de un ejemplo: cámbialos por los de su video y usa sus palabras reales (Whisper). Primero corta el clip a 30 fps con FFmpeg y luego pásale el look.
+
 ## 5. Revisar antes de entregar
 
 1. **Captions**: lee `output/NOMBRE.srt` completo. Compara con lo que ella dice: solo corrige palabras mal oídas por Whisper, nunca su forma de hablar. Si corriges algo, vuelve a renderizar.

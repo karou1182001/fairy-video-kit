@@ -1,18 +1,18 @@
 {
-  "_nota": "Colores reales sacados del perfil de Instagram (dic 2026). Fuentes y logo siguen siendo placeholders.",
+  "_nota": "Colores de marca (dic 2026): vinotinto, rosegold y negro. Fuentes y logo siguen siendo placeholders.",
   "name": "That Fairy of Tech",
   "handle": "@thatfairyoftech",
   "instagram": "https://www.instagram.com/thatfairyoftech/",
   "tagline": "Be your own fairy godmother",
   "colors": {
     "primary": "#65171A",
-    "secondary": "#F082C4",
-    "accent": "#EBD1D8",
-    "background": "#370000",
+    "secondary": "#C98B82",
+    "accent": "#E8C2B6",
+    "background": "#0B0708",
     "text": "#FFFFFF",
-    "cream": "#FFD6D5",
+    "cream": "#F3DDD4",
     "black": "#000000",
-    "captionHighlight": "#F082C4",
+    "captionHighlight": "#E8B4A8",
     "captionStroke": "#000000"
   },
   "fonts": {

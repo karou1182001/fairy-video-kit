@@ -18,17 +18,19 @@ Guía visual y de edición de los Reels. Lo que está marcado como _pendiente_ l
 
 ## Colores
 
+Paleta de marca (dic 2026): **vinotinto, rosegold y negro**.
+
 Paleta de mi marca personal, sacada de mi perfil de Instagram: vino y burdeos con rosa blush y un rosa fuerte de acento, sobre negro. Viven en `brand.json`.
 
 | Color | Hex | Uso | Clave en brand.json |
 |---|---|---|---|
-| Vino | `#65171A` | Color principal: fondos de posts con frase, bordes | `primary` |
-| Burdeos profundo | `#370000` | Fondo de intro y outro | `background` |
-| Rosa blush | `#EBD1D8` | Fondos claros, botón del CTA, barra del lower third | `accent` |
-| Rosa fuerte | `#F082C4` | Acento: palabra resaltada en captions, mi nombre, detalles | `secondary`, `captionHighlight` |
-| Crema rosado | `#FFD6D5` | Texto sobre vino | `cream` |
-| Negro | `#000000` | Fondos oscuros, borde de captions | `black`, `captionStroke` |
-| Blanco | `#FFFFFF` | Texto de captions sobre video | `text` |
+| Vinotinto | `#65171A` | Color principal: pills/etiquetas, fondos con frase, acentos | `primary` |
+| Rosegold | `#E8B4A8` | Texto grande (palabras clave), palabra resaltada en captions | `captionHighlight` |
+| Rosegold oscuro | `#C98B82` | Degradados, detalles | `secondary` |
+| Rosegold claro | `#E8C2B6` | Botón del CTA, barra del lower third | `accent` |
+| Crema | `#F3DDD4` | Texto sobre vinotinto o negro | `cream` |
+| Negro | `#0B0708` / `#000000` | Fondos (intro, outro, pantallas), borde de captions | `background`, `black`, `captionStroke` |
+| Blanco | `#FFFFFF` | Captions pequeñas sobre video | `text` |
 
 Combinaciones que ya uso en mi perfil:
 - Texto crema en mayúsculas espaciadas sobre vino ("Be your own fairy godmother").

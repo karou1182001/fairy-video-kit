@@ -1,7 +1,7 @@
 <!-- PLACEHOLDER: reemplaza por el logo real (mismo nombre, o cambia "logo" en brand.json) -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <circle cx="100" cy="100" r="96" fill="#370000" stroke="#EBD1D8" stroke-width="6"/>
-  <path d="M100 38 L114 86 L162 100 L114 114 L100 162 L86 114 L38 100 L86 86 Z" fill="#F082C4"/>
+  <circle cx="100" cy="100" r="96" fill="#0B0708" stroke="#EBD1D8" stroke-width="6"/>
+  <path d="M100 38 L114 86 L162 100 L114 114 L100 162 L86 114 L38 100 L86 86 Z" fill="#E8B4A8"/>
   <circle cx="150" cy="52" r="8" fill="#EBD1D8"/>
   <circle cx="52" cy="150" r="6" fill="#FFD6D5"/>
 </svg>

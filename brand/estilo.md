@@ -64,6 +64,18 @@ Cuando tenga los archivos: van en `fonts/` y su nombre en `brand.json → fonts.
 - Cortes: silencios de más de 0.7 s. Si se siente apurado para la historia, subir a 1.0 s.
 - Música: _pendiente_ (tipo de música y volumen debajo de mi voz).
 
+## Looks guardados
+
+Tres estilos listos para reusar (detalles en `referencias/`):
+
+| Look | Cuándo | Cómo |
+|---|---|---|
+| **Kinético** | Reels de vida, momentos, "glow up" | `pipeline/estilos/look_kinetico.py`: letras gruesas en minúscula palabra por palabra (Inter Display Black, tracking apretado), B&W → color, palabra gigante detrás de la cabeza, palabra en arco con destellos |
+| **Tutorial de cine** | Tutoriales de proyectos con Claude | `pipeline/estilos/look_tutorial.py`: color oscuro y cálido + viñeta + grano, pantallas web arriba (`pipeline/estilos/pantallas/` o mi grabación de pantalla) con el video abajo, captions pequeñas blancas, título "how i made it", etiqueta vinotinto |
+| **Tarjetas** | Reels que explican un proceso paso a paso | Remotion `ReferenciasDemo`: gancho serif itálica + sans, pared de reels borrosa, tarjetas, chat, círculo a mano, casillas que se llenan |
+
+Reglas comunes: **letras del look kinético** (me gustan), palabra clave en serif itálica rosegold, colores vinotinto / rosegold / negro, outro siempre. El texto detrás de la cabeza usa el modelo `models/modnet.onnx` (lo baja `setup.sh`).
+
 ## Referencias
 
 En `referencias/` van ejemplos de Reels, capturas o moodboards que me gustan. Para cada uno, una línea en `referencias/README.md`: qué me gusta de él.

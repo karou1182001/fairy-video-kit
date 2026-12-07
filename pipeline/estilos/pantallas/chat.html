@@ -1,0 +1,18 @@
+<html><head><link rel=stylesheet href=common.css><style>
+.body{padding:40px 46px;color:#eee;height:842px;display:flex;flex-direction:column;gap:26px}
+.hi{font-size:34px;color:#E8C2B6;font-weight:600;text-align:center;margin-top:30px}
+.msg{align-self:flex-end;max-width:760px;background:#2a1a1d;border:1px solid #4a2a2f;border-radius:22px;padding:22px 26px;font-size:26px;line-height:1.4}
+.ans{font-size:25px;line-height:1.5;color:#ddd;max-width:840px}
+.ans b{color:#E8B4A8}
+.box{margin-top:auto;border:1px solid #3a2e31;border-radius:22px;padding:24px;color:#7d6b67;font-size:22px}
+.caret{display:inline-block;width:3px;height:28px;background:#E8B4A8;vertical-align:middle}
+</style></head><body><div class=win><div class=bar><span class=dot></span><span class=dot></span><span class=dot></span><div class=url>claude.ai</div></div>
+<div class=body><div class=hi>✦ ¿en qué trabajamos hoy?</div>
+<div class=msg id=m></div><div class=ans id=a></div><div class=box>Escribe un mensaje…</div></div></div>
+<script>
+const p=new URLSearchParams(location.search);const n=+p.get('n'),r=+p.get('r');
+const M="hazme una landing para That Fairy of Tech: vinotinto, rosegold y negro, y un botón para seguirme 💖";
+const A="¡Me encanta! ✨ Te armo una landing <b>oscura y elegante</b> con tu paleta. Empiezo por la estructura: hero con tu frase, sección de tutoriales y el botón de <b>@thatfairyoftech</b>…";
+const m=document.getElementById('m');if(n>0)m.innerHTML=M.slice(0,Math.round(M.length*Math.min(1,n)))+(n<1?'<span class=caret></span>':'');else m.style.display='none';
+if(r>0){const t=A.replace(/<[^>]+>/g,'');let k=Math.round(t.length*r),out='',c=0,tag=false;for(const ch of A){if(ch=='<')tag=true;if(tag||c<k){out+=ch;if(!tag)c++}if(ch=='>')tag=false}document.getElementById('a').innerHTML=out}
+</script></body></html>

@@ -59,5 +59,14 @@ if ! python3 -c "$load_model" 2>/dev/null; then
 fi
 ok "modelo $WHISPER_MODEL listo"
 
+say "Extra: efectos de los looks (texto detrás de la persona)"
+"${PIP[@]}" onnxruntime opencv-python-headless pillow numpy 2>&1 | grep -v -i "warning" || true
+mkdir -p "$KIT/models"
+if [ ! -s "$KIT/models/modnet.onnx" ]; then
+  curl -fsSL -o "$KIT/models/modnet.onnx" https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx \
+    || echo "  ! no se pudo bajar modnet.onnx (el texto detrás de la cabeza no funcionará)"
+fi
+[ -s "$KIT/models/modnet.onnx" ] && ok "modelo de recorte de persona listo"
+
 chmod +x "$KIT/pipeline/edit_reel"
 say "Todo listo. Pon tus clips en input/ y corre: pipeline/edit_reel"

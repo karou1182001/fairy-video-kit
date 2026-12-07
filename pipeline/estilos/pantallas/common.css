@@ -1,0 +1,6 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1000px;background:transparent;font-family:Inter,sans-serif;padding:60px 50px 0}
+.win{width:980px;height:900px;border-radius:26px;overflow:hidden;background:#141012;box-shadow:0 30px 80px rgba(0,0,0,.7);border:1px solid #2a2023}
+.bar{height:58px;background:#1d1719;display:flex;align-items:center;padding:0 22px;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;background:#3a2e31}
+.url{margin-left:24px;flex:1;height:34px;border-radius:17px;background:#100c0d;color:#a88f8a;font-size:17px;display:flex;align-items:center;padding:0 18px}

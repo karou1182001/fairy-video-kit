@@ -5,6 +5,7 @@ import {AnimatedCaptions} from './templates/AnimatedCaptions';
 import {Intro} from './templates/Intro';
 import {LowerThird} from './templates/LowerThird';
 import {Outro} from './templates/Outro';
+import {DEMO_FRAMES, ReferenciasDemo} from './templates/ReferenciasDemo';
 import type {CaptionChunk, ReelProps} from './types';
 
 const FPS = 30;
@@ -76,5 +77,6 @@ export const Root: React.FC = () => (
       durationInFrames={4 * FPS}
     />
     <Composition id="Outro" component={Outro} {...SIZE} durationInFrames={Math.round(OUTRO_SECONDS * FPS)} />
+    <Composition id="ReferenciasDemo" component={ReferenciasDemo} {...SIZE} durationInFrames={DEMO_FRAMES + Math.round(OUTRO_SECONDS * FPS)} />
   </>
 );

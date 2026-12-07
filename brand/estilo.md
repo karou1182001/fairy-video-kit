@@ -20,7 +20,6 @@ Guía visual y de edición de los Reels. Lo que está marcado como _pendiente_ l
 
 Paleta de marca (dic 2026): **vinotinto, rosegold y negro**.
 
-Paleta de mi marca personal, sacada de mi perfil de Instagram: vino y burdeos con rosa blush y un rosa fuerte de acento, sobre negro. Viven en `brand.json`.
 
 | Color | Hex | Uso | Clave en brand.json |
 |---|---|---|---|

@@ -1,8 +1,8 @@
 """Cuadrito "now playing" estilo Spotify, chiquito arriba a la izquierda (reel "snow globe").
 
 Vidrio oscuro con borde claro, portada, nombre corto de la canción, logo verde, corazón,
-barra de progreso y controles. Cuando cambia la canción, cambia el cuadrito y una línea
-punteada de luz baja hasta el globo justo antes de que cambie la isla.
+barra de progreso y controles. Cuando cambia la canción, cambia el cuadrito justo antes de
+que cambie la isla. (La línea punteada al globo existe pero está apagada: SIGNAL.)
 
 Uso: python3 spotify_card.py entrada.mp4 salida.mp4 [carpeta_portadas]
   Portadas: <carpeta>/<clave>.jpg|png (snow, bells, libre). Si no hay, se dibuja una de muestra.
@@ -20,6 +20,7 @@ X, Y, CW, CH = 60, 300, 420, 190                  # zona reservada arriba a la i
 T_ON, T_OFF = 45.00, 55.82                         # "Let's play a song" → corte de toma
 GLOBE = (560, 1130)                                # adonde llega la línea de luz (tope del globo)
 LEAD = 0.45                                        # el cuadrito cambia este tiempo antes que la isla
+SIGNAL = False                                     # línea punteada cuadrito→globo (a ella no le gustó: apagada)
 # (momento en que cambia la isla, clave de portada, nombre corto)
 SONGS = [(45.67, 'snow', 'Let It Snow!'), (49.07, 'bells', 'Jingle Bells'), (51.57, 'libre', 'Libre Soy')]
 SONG_LEN = 185.0
@@ -123,7 +124,7 @@ def frame(fr, t):
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     sh.putalpha(lay.split()[3].filter(ImageFilter.GaussianBlur(12)).point(lambda v: int(v * 0.45)))
     fr.alpha_composite(sh); fr.alpha_composite(lay)
-    for tg, *_r in SONGS:   # línea de luz: del cuadrito al globo, llega justo cuando cambia la isla
+    for tg, *_r in (SONGS if SIGNAL else []):   # línea de luz: del cuadrito al globo, llega justo cuando cambia la isla
         if tg - LEAD <= t <= tg + 0.35:
             signal(fr, (t - (tg - LEAD)) / LEAD, 1 - ease((t - tg) / 0.35) if t > tg else 1)
     return fr

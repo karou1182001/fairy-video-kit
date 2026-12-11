@@ -17,8 +17,7 @@ SEGS = [
     (16.08, 22.58, 1.15, 1.00), # Let me show you how I made it. I asked Claude ... Pepper's ghost.
     (22.80, 23.80, 1.10, 1.00), # You will need (materiales)
     (24.28, 28.02, 1.12, 1.00), # The secret? Clear plastic. ... 45 degrees.
-    (28.10, 28.84, 1.00, 1.00), # (revelación) Boom!
-    (29.12, 30.54, 1.00, 1.08), # A floating Christmas island.
+    (28.10, 30.90, 1.00, 1.00), # (revelación) Boom! A floating Christmas island. — sin cortes adentro: los labios deben calzar
     (30.90, 35.30, 1.10, 1.00), # Oh, but you have to flip the video ... backwards.
     (35.30, 36.25, 1.00, 1.00), # (isla ya volteada)
     (37.22, 50.87, 1.15, 1.00), # Now it needs to react ... Let's try it.
@@ -29,10 +28,12 @@ SEGS = [
 ]
 # segmentos que siguen a otro de la misma toma alternan zoom para esconder el corte (zoom_base)
 
+def nframes(s, e, sp): return round((e - s) / sp * FPS)
+
 def out_times():
     t, m = 0.0, []
     for s, e, sp, z in SEGS:
-        d = (e - s) / sp
+        d = nframes(s, e, sp) / FPS
         m.append((t, t + d, s, sp, z)); t += d
     return m, t
 MAP, TOTAL = out_times()
@@ -50,11 +51,11 @@ HOOK_END = MAP[0][1]
 tmp = tempfile.mkdtemp()
 fc = []
 for i, (s, e, sp, z) in enumerate(SEGS):
-    d = e - s
-    fc.append(f"[0:v]trim={s}:{e},setpts=(PTS-STARTPTS)/{sp},fps={FPS}[v{i}];")
+    n = nframes(s, e, sp); d = n / FPS
+    fc.append(f"[0:v]trim={s}:{e},setpts=(PTS-STARTPTS)/{sp},fps={FPS},tpad=stop_mode=clone:stop=3,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];")
     fade = min(0.03, d / 4)
     at = f"atempo={sp}," if sp != 1 else ""
-    fc.append(f"[0:a]atrim={s}:{e},asetpts=PTS-STARTPTS,{at}afade=t=in:d={fade},afade=t=out:st={d / sp - fade}:d={fade}[a{i}];")
+    fc.append(f"[0:a]atrim={s}:{e},asetpts=PTS-STARTPTS,{at}apad=pad_dur=0.2,atrim=end={d:.6f},asetpts=PTS-STARTPTS,afade=t=in:d={fade},afade=t=out:st={d - fade:.6f}:d={fade}[a{i}];")
 fc.append("".join(f"[v{i}][a{i}]" for i in range(len(SEGS))) + f"concat=n={len(SEGS)}:v=1:a=1[v][a]")
 open(f"{tmp}/fc.txt", "w").write("\n".join(fc))
 cut = f"{tmp}/cut.mp4"

@@ -2,7 +2,9 @@
 
 Solo blanco, sin círculo: base punteada (la pantalla), la línea del plástico y el
 cateto punteado que cierra el triángulo. La línea sigue el ángulo de la mano y,
-cuando ella dice "45", llega a 45°, se cierra el triángulo y aparece "45°".
+La línea arranca abierta hacia la derecha (A_START) y se cierra hasta 45° al ritmo
+de la mano: avanza cuando la mano se mueve y se frena cuando la mano se queda quieta.
+Cuando ella dice "45" llega a 45°, se cierra el triángulo y aparece "45°".
 
 Uso: python3 diagrama_45.py entrada.mp4 hand.json salida.mp4
   hand.json: [[t, ángulo_mano, ...], ...] (HandLandmarker sobre la entrada)
@@ -51,18 +53,21 @@ def track():
 TS, CS = track()
 def center(t): return np.array([np.interp(t, TS, CS[:, 0]), np.interp(t, TS, CS[:, 1])])
 
-# ---- ángulo de la mano (suavizado; si se pierde, se queda el último) ----
+# ---- ritmo de la mano: el ángulo avanza según cuánto se ha movido la mano ----
+A_START, HAND_SHARE = 140.0, 0.8   # empieza abierto a la derecha; la mano hace el 80% del cierre
 hand = sorted(json.load(open(HAND)))
-ht = np.array([h[0] for h in hand]); ha = np.array([h[1] for h in hand])
-def hand_angle(t):
-    sel = (ht > t - 0.1) & (ht < t + 0.1)
-    if sel.any(): return float(np.median(ha[sel]))
-    prev = ht <= t
-    return float(ha[prev][-1]) if prev.any() else float(ha[0])
-
+hp = np.array([[h[0], h[2][0], h[2][1]] for h in hand if T_IN <= h[0] <= T_45])
+if len(hp) > 3:
+    xy = np.stack([np.convolve(np.pad(hp[:, j], 2, mode='edge'), np.ones(5) / 5, 'valid') for j in (1, 2)], 1)
+    step = np.r_[0, np.linalg.norm(np.diff(xy, axis=0), axis=1)]
+    HT, HC = hp[:, 0], np.cumsum(step) / max(1e-6, step.sum())
+    T_HAND = HT[-1]          # después de esto la mano sale de cuadro
+else:
+    HT, HC, T_HAND = np.array([T_IN, T_45]), np.array([0., 1.]), T_45
 def angle(t):
-    w = ease((t - T_GO) / (T_45 - T_GO))
-    return hand_angle(t) * (1 - w) + 45 * w
+    if t <= T_HAND: p = HAND_SHARE * float(np.interp(t, HT, HC))
+    else: p = HAND_SHARE + (1 - HAND_SHARE) * ease((t - T_HAND) / max(0.05, T_45 - T_HAND))
+    return A_START + (45 - A_START) * min(1, p)
 
 def dline(d, p, q, w, a=255, dash=18, gap=12):
     L = math.dist(p, q); k = 0

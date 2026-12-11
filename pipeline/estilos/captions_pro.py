@@ -32,6 +32,7 @@ SHOTS = [(0.0, 'globo_cerca'), (8.79, 'charla'), (16.13, 'compu'), (20.55, 'mate
 PREF = {'globo_cerca': 960, 'charla': 1330, 'compu': 1360, 'materiales': 560, 'bowl': 1420,
         'globo_medio': 1060, 'demo': 560}
 ISLAND_SHOTS = {'globo_cerca', 'globo_medio', 'demo'}
+HIDE = {21}   # "45 degrees" no sale como caption: lo dice el diagrama de 45° (diagrama_45.py)
 PREF_CHUNK = {20: 330, 21: 360}   # "You have to put it at / 45 degrees": arriba, sobre la cabeza (abajo va el diagrama)
 
 def shot_at(t):
@@ -253,6 +254,6 @@ while True:
     t = n / FPS
     fr = Image.frombuffer('RGB', (W, H), buf).convert('RGBA')
     for ci, (s0, e0) in enumerate(TIMES):
-        if s0 <= t < e0: fr.alpha_composite(with_shadow(draw(ci, t)))
+        if s0 <= t < e0 and ci not in HIDE: fr.alpha_composite(with_shadow(draw(ci, t)))
     enc.stdin.write(fr.convert('RGB').tobytes()); n += 1
 enc.stdin.close(); enc.wait(); dec.wait(); print('listo', OUT)

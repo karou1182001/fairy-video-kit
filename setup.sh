@@ -67,6 +67,14 @@ if [ ! -s "$KIT/models/modnet.onnx" ]; then
     || echo "  ! no se pudo bajar modnet.onnx (el texto detrás de la cabeza no funcionará)"
 fi
 [ -s "$KIT/models/modnet.onnx" ] && ok "modelo de recorte de persona listo"
+# detector de cara (subtítulos que nunca tapan la cara) + librería gráfica que necesita MediaPipe
+apt-get install -y -qq libegl1 libgles2 >/dev/null 2>&1 || true
+"${PIP[@]}" mediapipe 2>&1 | grep -v -i "warning" || true
+if [ ! -s "$KIT/models/face_landmarker.task" ]; then
+  curl -fsSL -o "$KIT/models/face_landmarker.task" https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task \
+    || echo "  ! no se pudo bajar face_landmarker.task"
+fi
+[ -s "$KIT/models/face_landmarker.task" ] && ok "detector de cara listo"
 
 chmod +x "$KIT/pipeline/edit_reel"
 say "Todo listo. Pon tus clips en input/ y corre: pipeline/edit_reel"

@@ -1,145 +1,246 @@
-"""Subtítulos "pro" (blanco + rosegold, una sola letra: Inter Display Bold).
-- Frases cortas en una línea, palabra por palabra al ritmo de la voz.
-- Palabras clave en rosegold; momentos "hero" con la palabra clave grande.
-- Posición según la toma (entre cara y globo, debajo de la cara, arriba en la demo...).
-Uso: python3 captions_pro.py video.mp4 words.json salida.mp4
-Los CHUNKS, ZONES y SHOTS de abajo son del reel "snow globe": cámbialos para cada video.
+"""Subtítulos "pro": una sola letra (Inter Display Bold), blanco + rosegold en palabras clave.
+
+Reglas (aprendidas con el reel "snow globe"):
+- Texto palabra por palabra, alineado al guion corregido por ella (pipeline/alinear_guion.py).
+- Tamaños para Instagram: normal 54 px, palabra grande máx. ~96 px. Nada en los 285 px de arriba,
+  bajo 1520 px ni en los 160 px de la derecha.
+- NUNCA sobre su cara ni sobre la isla: se detectan en cada frase (MediaPipe + brillo/color)
+  y el texto va al espacio libre más cercano a la zona preferida de la toma.
+- Se reservan los espacios de las pantallas que se agregan después (web de Claude, diagrama, celular).
+
+Uso: python3 captions_pro.py video.mp4 words.json salida.mp4 [--preview hoja.jpg]   (salida "-" = solo hoja)
+CHUNKS, SHOTS y RESERVED son del reel "snow globe": cámbialos para cada video.
 """
 import json, math, subprocess, sys
-import numpy as np
+import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 SRC, WORDS, OUT = sys.argv[1:4]
+PREVIEW = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
 W, H, FPS = 1080, 1920, 30
 WHITE, ROSE = (255, 255, 255), (232, 180, 168)
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'
-SAFE_L, SAFE_R = 60, W - 160          # derecha: íconos de Instagram
-CX = (SAFE_L + SAFE_R) / 2
+TOP, BOTTOM, LEFT, RIGHT = 285, 1520, 60, W - 160
+SIZE_N, SIZE_BIG, SIZE_BOOM, SIZE_FINAL = 54, 92, 120, 104
+FACE_MODEL = '/home/user/fairy-video-kit/models/face_landmarker.task'
 
 words = json.load(open(WORDS))
-FIX = {64: 'magic', 74: 'clear plastic.', 83: 'Boom!', 163: 'about…?', 73: 'secret?'}  # errores de transcripción
-for i, t in FIX.items(): words[i]['text'] = t
-words[72]['text'] = 'The'
 
-# ---- tomas (tiempos del video ya cortado) -> zona vertical del texto (centro del bloque, px) ----
-SHOTS = [(0.0, 'globo_cerca'), (8.78, 'charla'), (16.12, 'compu'), (20.50, 'materiales'), (21.52, 'bowl'),
-         (24.76, 'globo_medio'), (31.97, 'compu'), (43.84, 'demo'), (55.14, 'globo_cerca')]
-ZONES = {'globo_cerca': 960, 'charla': 1330, 'compu': 1360, 'materiales': 560, 'bowl': 1470,
-         'globo_medio': 1085, 'demo': 700}
+# ---- tomas del corte (segundos) y zona preferida (centro y del texto) ----
+SHOTS = [(0.0, 'globo_cerca'), (8.79, 'charla'), (16.13, 'compu'), (20.55, 'materiales'), (21.53, 'bowl'),
+         (24.87, 'globo_medio'), (32.63, 'compu'), (44.50, 'demo'), (55.82, 'globo_cerca')]
+PREF = {'globo_cerca': 960, 'charla': 1330, 'compu': 1360, 'materiales': 560, 'bowl': 1420,
+        'globo_medio': 1060, 'demo': 560}
+ISLAND_SHOTS = {'globo_cerca', 'globo_medio', 'demo'}
+PREF_CHUNK = {20: 330, 21: 360}   # "You have to put it at / 45 degrees": arriba, sobre la cabeza (abajo va el diagrama)
 
-def zone_at(t):
+def shot_at(t):
     z = SHOTS[0][1]
-    for s, name in SHOTS:
-        if t >= s: z = name
-    return ZONES[z]
+    for s, n in SHOTS:
+        if t >= s: z = n
+    return z
 
-# ---- frases: (primera palabra, última palabra, estilo, palabras clave) ----
-N, HERO, TITLE, BOOM, FINAL = 'n', 'hero', 'title', 'boom', 'final'
-CHUNKS = [
-    (0, 4, N, {3, 4}), (5, 9, N, {9}), (10, 14, N, set()), (15, 17, HERO, {16, 17}),
-    (18, 21, N, {21}), (22, 24, N, {24}), (25, 28, N, set()), (29, 30, N, set()), (31, 34, N, set()),
-    (35, 37, N, {37}), (38, 40, HERO, {40}),
-    (41, 44, N, set()), (45, 48, TITLE, {47, 48}),
-    (49, 51, N, {51}), (52, 57, N, set()), (58, 61, N, {60, 61}),
-    (62, 65, N, {64, 65}), (66, 68, HERO, {67, 68}),
-    (69, 71, N, set()), (72, 73, N, set()), (74, 74, HERO, {74}),
-    (75, 80, N, set()), (81, 82, HERO, {81, 82}),
-    (83, 83, BOOM, {83}), (84, 87, N, {86, 87}),
-    (88, 92, N, set()), (93, 95, N, {93}), (96, 97, N, {97}), (98, 99, N, {99}),
-    (100, 104, N, {104}), (105, 109, N, {107}), (110, 112, N, {112}),
-    (113, 117, N, {117}), (118, 122, N, {121, 122}), (123, 128, N, set()), (129, 132, N, set()), (133, 135, N, {135}),
-    (136, 138, N, {136}), (139, 141, N, {141}),
-    (142, 146, N, {146}), (147, 150, HERO, {149, 150}),
-    (151, 153, N, set()), (154, 157, N, {157}), (158, 161, N, {160, 161}), (162, 163, N, set()), (164, 165, N, set()),
-    (166, 169, N, {168}), (170, 173, N, {171}), (174, 176, N, {176}),
-    (177, 181, N, {179}), (182, 183, FINAL, {182, 183}),
+# ---- espacios reservados para pantallas (se agregan después) ----
+# (desde palabra, hasta palabra, caja reservada x0,y0,x1,y1, banda x del texto, y fija o None)
+RESERVED = [
+    # web de Claude arriba. Mientras la pantalla no exista, y=None (texto bajo la cara);
+    # cuando se agregue y el video baje, poner y=990 (justo debajo de la pantalla).
+    (49, 61, (0, 0, W, 930), (LEFT, RIGHT), None),
+    (137, 142, (0, 0, W, 930), (LEFT, RIGHT), None),
+    (76, 83, (180, 1020, 900, 1520), (LEFT, RIGHT), None),  # diagrama de 45° sobre el bowl
+    (155, 166, (60, 300, 480, 1100), (500, RIGHT), None),   # celular con Spotify arriba a la izquierda
 ]
 
-_fonts = {}
-def font(size):
-    if size not in _fonts: _fonts[size] = ImageFont.truetype(FONT, size)
-    return _fonts[size]
+# ---- frases: (primera, última, estilo, palabras clave) ----
+N, HERO, BOOM, FINAL = 'n', 'hero', 'boom', 'final'
+CHUNKS = [
+    (0, 4, N, {3, 4}), (5, 9, N, {9}), (10, 14, N, set()), (15, 17, HERO, {16, 17}),
+    (18, 21, N, {21}), (22, 24, N, {24}), (25, 30, N, set()), (31, 34, N, set()),
+    (35, 36, HERO, {36}), (37, 40, N, {40}),
+    (41, 44, N, set()), (45, 48, HERO, {47, 48}),
+    (49, 51, N, {51}), (52, 57, N, {55}), (58, 61, N, {60, 61}),
+    (62, 65, N, {64, 65}), (66, 68, HERO, {67, 68}),
+    (69, 71, N, set()), (72, 73, N, set()), (74, 75, HERO, {75}),
+    (76, 81, N, set()), (82, 83, HERO, {82, 83}),
+    (84, 84, BOOM, {84}), (85, 88, N, {87, 88}),
+    (89, 93, N, set()), (94, 96, N, {94}), (97, 98, N, {98}), (99, 100, N, {100}),
+    (101, 105, N, {105}), (106, 110, N, {108}), (111, 113, N, {113}),
+    (114, 118, N, {118}), (119, 123, N, {122, 123}), (124, 129, N, set()), (130, 133, N, set()), (134, 136, N, {136}),
+    (137, 139, N, {137}), (140, 142, N, {142}),
+    (143, 147, N, {147}), (148, 151, HERO, {150, 151}),
+    (152, 154, N, set()), (155, 158, N, {158}), (159, 162, N, {161, 162}), (163, 164, N, set()), (165, 166, N, set()),
+    (167, 170, N, {169}), (171, 174, N, {172}), (175, 177, N, {177}),
+    (178, 182, N, {180}), (183, 184, FINAL, {183, 184}),
+]
 
-def layout(chunk):
-    """lista de líneas; cada línea = lista de (índice_palabra, texto, tamaño, color)."""
-    a, b, style, kw = chunk
+_f = {}
+def font(s):
+    if s not in _f: _f[s] = ImageFont.truetype(FONT, s)
+    return _f[s]
+def width(line): return sum(font(s).getlength(t + ' ') for _, t, s, _ in line) - font(line[-1][2]).getlength(' ')
+def lheight(line): return max(sum(font(s).getmetrics()) for _, _, s, _ in line)
+
+def reserved_for(ci):
+    a, b = CHUNKS[ci][:2]
+    for r in RESERVED:
+        if r[0] <= a <= r[1] or r[0] <= b <= r[1]: return r
+    return None
+
+def layout(ci, band):
+    a, b, style, kw = CHUNKS[ci]
     toks = [(i, words[i]['text'], ROSE if i in kw else WHITE) for i in range(a, b + 1)]
-    if style == N:
-        return [[(i, t, 68, c) for i, t, c in toks]]
-    if style == BOOM:
-        return [[(i, t, 230, WHITE) for i, t, c in toks]]
-    if style == TITLE:   # "how I / made it."
-        return [[(i, t, 120, WHITE) for i, t, c in toks if i not in kw], [(i, t, 130, ROSE) for i, t, c in toks if i in kw]]
-    big = 210 if style == FINAL else 150
-    small = [(i, t, 68, WHITE) for i, t, c in toks if i not in kw]
-    large = [(i, t, big, ROSE) for i, t, c in toks if i in kw]
-    return [l for l in (small, large) if l]
-
-def fit(lines):
-    """reduce cada línea para que quepa en la zona segura."""
+    if style == N: lines = [[(i, t, SIZE_N, c) for i, t, c in toks]]
+    elif style == BOOM: lines = [[(i, t, SIZE_BOOM, WHITE) for i, t, c in toks]]
+    else:
+        big = SIZE_FINAL if style == FINAL else SIZE_BIG
+        lines = [l for l in ([(i, t, SIZE_N, WHITE) for i, t, c in toks if i not in kw],
+                             [(i, t, big, ROSE) for i, t, c in toks if i in kw]) if l]
+    maxw = band[1] - band[0]
     out = []
-    for line in lines:
-        wd = sum(font(s).getlength(t + ' ') for _, t, s, _ in line) - font(line[-1][2]).getlength(' ')
-        k = min(1.0, (SAFE_R - SAFE_L) / wd)
-        out.append([(i, t, max(30, int(s * k)), c) for i, t, s, c in line])
+    for line in lines:   # si no cabe: partir en dos líneas (texto normal) o achicar (grande)
+        if width(line) <= maxw: out.append(line); continue
+        if line[0][2] == SIZE_N and len(line) > 1:
+            best = min(range(1, len(line)), key=lambda k: abs(width(line[:k]) - width(line[k:])))
+            for part in (line[:best], line[best:]):
+                k = min(1, maxw / width(part)); out.append([(i, t, int(s * k), c) for i, t, s, c in part])
+        else:
+            k = maxw / width(line); out.append([(i, t, int(s * k), c) for i, t, s, c in line])
     return out
 
-def chunk_times(ci):
-    a, b = CHUNKS[ci][0], CHUNKS[ci][1]
-    start = words[a]['start'] - 0.06
-    end = words[b]['end'] + 0.5
-    if ci + 1 < len(CHUNKS): end = min(end, words[CHUNKS[ci + 1][0]]['start'] - 0.06)
-    if CHUNKS[ci][2] == FINAL: end = 99
-    return start, max(end, words[b]['end'] + 0.12)
+def block_size(lines):
+    return max(width(l) for l in lines), sum(int(lheight(l) * 0.95) for l in lines)
 
-TIMES = [chunk_times(i) for i in range(len(CHUNKS))]
-for i in range(len(TIMES) - 1):  # nunca dos frases a la vez
-    nxt = TIMES[i + 1][0]
-    if TIMES[i][1] > nxt: TIMES[i] = (TIMES[i][0], nxt)
-LAYOUTS = [fit(layout(c)) for c in CHUNKS]
+def chunk_times():
+    T = []
+    for a, b, style, _ in CHUNKS:
+        s = words[a]['start'] - 0.04
+        e = 1e9 if style == FINAL else words[b]['end'] + 0.45
+        T.append([s, e])
+    for i in range(len(T) - 1): T[i][1] = min(T[i][1], T[i + 1][0])
+    return T
+TIMES = chunk_times()
 
-def ease_out(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+# ---------------- detección de cara e isla ----------------
+import mediapipe as mp
+from mediapipe.tasks.python import vision, BaseOptions
+LM = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+    base_options=BaseOptions(model_asset_path=FACE_MODEL), running_mode=vision.RunningMode.IMAGE, num_faces=2))
 
-def draw_chunk(ci, t):
-    lines = LAYOUTS[ci]; style = CHUNKS[ci][2]; s0, e0 = TIMES[ci]
-    out_a = min(1, (e0 - t) / 0.08)
-    heights = [max(font(s).getmetrics()[0] + font(s).getmetrics()[1] for _, _, s, _ in l) for l in lines]
-    gaps = [int(h * (0.86 if i else 1)) for i, h in enumerate(heights)]
-    total = sum(int(h * 0.92) for h in heights)
-    y = zone_at(s0 + 0.1) - total / 2
+DUR = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', SRC],
+                           capture_output=True, text=True).stdout)
+
+def grab(t):
+    t = min(max(0, t), DUR - 0.15)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t:.3f}', '-i', SRC, '-frames:v', '1',
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(H, W, 3)
+
+def face_boxes(f):
+    small = np.ascontiguousarray(cv2.resize(f, (540, 960)))
+    r = LM.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=small))
+    out = []
+    for p in r.face_landmarks:
+        xs = [q.x * W for q in p]; ys = [q.y * H for q in p]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys); fw, fh = x1 - x0, y1 - y0
+        out.append((x0 - 0.12 * fw, y0 - 0.30 * fh, x1 + 0.12 * fw, y1 + 0.10 * fh))  # frente/pelo y mentón
+    return out
+
+def island_box(f):
+    hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV)
+    m = (((hsv[..., 1] > 90) & (hsv[..., 2] > 110)) | (hsv[..., 2] > 215)).astype(np.uint8)
+    m[: int(H * 0.35)] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((41, 41), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    if n <= 1: return None
+    k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    x, y, w, h, area = st[k]
+    if area < 0.02 * W * H: return None
+    return (x - 20, y - 40, x + w + 20, y + h + 20)
+
+def overlap(a, b):
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+PLACE, DEBUG = [], []
+for ci in range(len(CHUNKS)):
+    s, e = TIMES[ci]; e = min(e, s + 4)
+    res = reserved_for(ci)
+    band = res[3] if res else (LEFT, RIGHT)
+    lines = layout(ci, band)
+    bw, bh = block_size(lines)
+    cx = (band[0] + band[1]) / 2
+    shot = shot_at((s + e) / 2)
+    forb = [res[2]] if res else []
+    fixed = res is not None and res[4] is not None
+    if not fixed:
+        for t in (s + 0.05, (s + e) / 2, e - 0.05):
+            f = grab(t)
+            forb += face_boxes(f)
+            if shot_at(t) in ISLAND_SHOTS:
+                ib = island_box(f)
+                if ib: forb.append(ib)
+    if fixed:
+        y = res[4]
+    else:
+        best = None
+        for yc in range(int(TOP + bh / 2), int(BOTTOM - bh / 2) + 1, 8):
+            box = (cx - bw / 2 - 24, yc - bh / 2 - 18, cx + bw / 2 + 24, yc + bh / 2 + 18)
+            score = sum(overlap(box, fb) for fb in forb) * 10 + abs(yc - PREF_CHUNK.get(ci, PREF[shot]))
+            if best is None or score < best[0]: best = (score, yc)
+        y = best[1]
+    PLACE.append((lines, cx, y, bh)); DEBUG.append(forb)
+
+# ---------------- dibujo ----------------
+def ease(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+
+def draw(ci, t):
+    lines, cx, yc, bh = PLACE[ci]; style = CHUNKS[ci][2]; s0, e0 = TIMES[ci]
+    fade_out = min(1, (e0 - t) / 0.08)
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-    for li, line in enumerate(lines):
-        lw = sum(font(s).getlength(tx + ' ') for _, tx, s, _ in line) - font(line[-1][2]).getlength(' ')
-        x = CX - lw / 2
-        lh = heights[li]
+    y = yc - bh / 2
+    for line in lines:
+        lh = lheight(line); x = cx - width(line) / 2
         for i, tx, s, col in line:
-            f = font(s); ws = words[i]['start']
-            p = ease_out((t - ws + 0.02) / 0.14)
-            if style in (HERO, FINAL, BOOM) and s > 100: p = ease_out((t - ws + 0.02) / 0.10)
+            f = font(s); p = ease((t - words[i]['start'] + 0.04) / 0.13)
             if p > 0:
-                a = int(255 * p * out_a)
-                dy = (1 - p) * (18 if s < 100 else 40)
-                base = y + (lh - (f.getmetrics()[0] + f.getmetrics()[1]))
-                if s > 100 and p < 1:  # palabra grande: entra con escala
-                    sc = 0.75 + 0.25 * p + 0.06 * math.sin(p * math.pi)
-                    tw = f.getlength(tx); img = Image.new('RGBA', (int(tw) + 20, s + 60), (0, 0, 0, 0))
+                a = int(255 * p * fade_out)
+                base = y + lh - sum(f.getmetrics())
+                if s > 80 and p < 1:   # palabra grande: entra con un poco de escala
+                    sc = 0.82 + 0.18 * p + 0.04 * math.sin(p * math.pi)
+                    tw = f.getlength(tx); img = Image.new('RGBA', (int(tw) + 20, s + 50), (0, 0, 0, 0))
                     ImageDraw.Draw(img).text((10, 10), tx, font=f, fill=col + (a,))
                     img = img.resize((max(1, int(img.width * sc)), max(1, int(img.height * sc))), Image.LANCZOS)
-                    layer.alpha_composite(img, (int(x + tw / 2 - img.width / 2), int(base + s / 2 - img.height / 2 + 10)))
+                    layer.alpha_composite(img, (int(x + tw / 2 - img.width / 2), int(base + s / 2 - img.height / 2 + 12)))
                 else:
-                    d.text((x, base + dy), tx, font=f, fill=col + (a,))
+                    d.text((x, base + (1 - p) * 12), tx, font=f, fill=col + (a,))
             x += f.getlength(tx + ' ')
-        y += int(lh * 0.92)
+        y += int(lh * 0.95)
+    if style == BOOM:
+        k = max(0, 1 - (t - s0) / 0.3)
+        layer = layer.transform(layer.size, Image.AFFINE, (1, 0, math.sin(t * 80) * 6 * k, 0, 1, 0))
     return layer
 
-def shadow(layer):
+def with_shadow(layer):
     a = layer.split()[3]
     sh = Image.new('RGBA', layer.size, (0, 0, 0, 0))
-    sh.putalpha(a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * 0.8))))
-    tight = Image.new('RGBA', layer.size, (0, 0, 0, 0))
-    tight.putalpha(a.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.45)))
-    sh.alpha_composite(tight); sh.alpha_composite(layer)
-    return sh
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(8)).point(lambda v: min(255, int(v * 0.8))))
+    t2 = Image.new('RGBA', layer.size, (0, 0, 0, 0)); t2.putalpha(a.filter(ImageFilter.GaussianBlur(2)).point(lambda v: int(v * 0.45)))
+    sh.alpha_composite(t2); sh.alpha_composite(layer); return sh
+
+if PREVIEW:  # hoja con todas las frases (texto completo, cajas de cara/isla/reservas en rojo)
+    thumbs = []
+    for ci in range(len(CHUNKS)):
+        s, e = TIMES[ci]; t = min(e - 0.05, words[CHUNKS[ci][1]]['end'] + 0.1)
+        fr = Image.fromarray(grab(t)).convert('RGBA'); fr.alpha_composite(with_shadow(draw(ci, t)))
+        dd = ImageDraw.Draw(fr)
+        for b in DEBUG[ci]: dd.rectangle(b, outline=(255, 60, 60, 255), width=5)
+        dd.rectangle((LEFT, TOP, RIGHT, BOTTOM), outline=(80, 200, 255, 255), width=3)
+        dd.text((20, 20), f'{ci + 1:02d}  {s:.1f}s', font=font(60), fill=(255, 255, 0, 255))
+        thumbs.append(fr.convert('RGB').resize((216, 384)))
+    cols = 10; rows = math.ceil(len(thumbs) / cols)
+    sheet = Image.new('RGB', (cols * 216, rows * 384))
+    for k, im in enumerate(thumbs): sheet.paste(im, ((k % cols) * 216, (k // cols) * 384))
+    sheet.save(PREVIEW, quality=85); print('hoja', PREVIEW)
+    if OUT == '-': sys.exit(0)
 
 dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
@@ -150,14 +251,8 @@ while True:
     buf = dec.stdout.read(W * H * 3)
     if len(buf) < W * H * 3: break
     t = n / FPS
-    frame = Image.frombuffer('RGB', (W, H), buf).convert('RGBA')
+    fr = Image.frombuffer('RGB', (W, H), buf).convert('RGBA')
     for ci, (s0, e0) in enumerate(TIMES):
-        if s0 <= t < e0:
-            lay = draw_chunk(ci, t)
-            if CHUNKS[ci][2] == BOOM:  # pequeño temblor en Boom!
-                k = max(0, 1 - (t - s0) / 0.35)
-                lay = lay.transform(lay.size, Image.AFFINE, (1, 0, math.sin(t * 90) * 10 * k, 0, 1, 0))
-            frame.alpha_composite(shadow(lay))
-    enc.stdin.write(frame.convert('RGB').tobytes()); n += 1
-enc.stdin.close(); enc.wait(); dec.wait()
-print('listo', OUT)
+        if s0 <= t < e0: fr.alpha_composite(with_shadow(draw(ci, t)))
+    enc.stdin.write(fr.convert('RGB').tobytes()); n += 1
+enc.stdin.close(); enc.wait(); dec.wait(); print('listo', OUT)

@@ -2,12 +2,12 @@
 
 Solo blanco, sin círculo: base punteada (la pantalla), la línea del plástico y el
 cateto punteado que cierra el triángulo. La línea sigue el ángulo de la mano y,
-La línea copia el giro de los dedos de la mano: dedos abiertos = línea abierta a la
-derecha; cuando la mano gira, la línea gira con ella hacia 45°.
+La línea arranca abierta hacia la derecha (A_START) y se cierra hasta 45° al ritmo
+de la mano: avanza cuando la mano se mueve y se frena cuando la mano se queda quieta.
 Cuando ella dice "45" llega a 45°, se cierra el triángulo y aparece "45°".
 
 Uso: python3 diagrama_45.py entrada.mp4 hand.json salida.mp4
-  hand.json: sale de mano_angulo.py (ver abajo el formato)
+  hand.json: [[t, ángulo_mano, ...], ...] (HandLandmarker sobre la entrada)
 El globo se sigue con flujo óptico desde un punto inicial (C0 en T_C0).
 """
 import json, math, subprocess, sys
@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SRC, HAND, OUT = sys.argv[1:4]
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'
 W, H, FPS = 1080, 1920, 30
-T_IN, T_45, T_OUT = 22.80, 23.80, 24.78   # entra ("plastic") / dice "45" / corte de toma
+T_IN, T_GO, T_45, T_OUT = 22.96, 23.30, 23.80, 24.78   # entra / empieza a ir a 45 / "45" / corte de toma
 T_C0, C0, R = 22.95, (600, 1075), 290                    # centro del globo en T_C0 y radio aprox.
 WH = (255, 255, 255)
 
@@ -53,23 +53,21 @@ def track():
 TS, CS = track()
 def center(t): return np.array([np.interp(t, TS, CS[:, 0]), np.interp(t, TS, CS[:, 1])])
 
-# ---- la línea copia el giro de los dedos de la mano derecha ----
-# hand.json: [[t, [ang_palma, ang_dedos, [x, y]] o null], ...]; ang_dedos = nudillo medio -> punta (grados, 0 = derecha).
-# Dedos abiertos (~125°) = línea abierta a la derecha (A_OPEN); dedos girados (~58°) = 45°.
-A_OPEN, F_OPEN, F_CLOSED = 140.0, 125.0, 58.0
-T_LOST = 23.55   # después de esto la mano sale de cuadro (borrosa) y la línea termina sola en 45°
-hand = [h for h in json.load(open(HAND)) if h[1] and T_IN - 0.2 <= h[0] <= T_LOST]
-HT = np.array([h[0] for h in hand]); HF = np.array([h[1][1] for h in hand])
-HF = np.array([np.median(HF[max(0, i - 1):i + 2]) for i in range(len(HF))])           # quita saltos sueltos
-HF = np.convolve(np.pad(HF, 1, mode='edge'), np.ones(3) / 3, 'valid')                 # suaviza
-T_HAND = HT[-1]
-def from_hand(t):
-    f = float(np.interp(t, HT, HF))
-    k = min(1.15, max(0, (F_OPEN - f) / (F_OPEN - F_CLOSED)))
-    return A_OPEN + (45 - A_OPEN) * k
+# ---- ritmo de la mano: el ángulo avanza según cuánto se ha movido la mano ----
+A_START, HAND_SHARE = 140.0, 0.8   # empieza abierto a la derecha; la mano hace el 80% del cierre
+hand = sorted(json.load(open(HAND)))
+hp = np.array([[h[0], h[2][0], h[2][1]] for h in hand if T_IN <= h[0] <= T_45])
+if len(hp) > 3:
+    xy = np.stack([np.convolve(np.pad(hp[:, j], 2, mode='edge'), np.ones(5) / 5, 'valid') for j in (1, 2)], 1)
+    step = np.r_[0, np.linalg.norm(np.diff(xy, axis=0), axis=1)]
+    HT, HC = hp[:, 0], np.cumsum(step) / max(1e-6, step.sum())
+    T_HAND = HT[-1]          # después de esto la mano sale de cuadro
+else:
+    HT, HC, T_HAND = np.array([T_IN, T_45]), np.array([0., 1.]), T_45
 def angle(t):
-    if t <= T_HAND: return from_hand(t)
-    return from_hand(T_HAND) + (45 - from_hand(T_HAND)) * ease((t - T_HAND) / max(0.05, T_45 - T_HAND))
+    if t <= T_HAND: p = HAND_SHARE * float(np.interp(t, HT, HC))
+    else: p = HAND_SHARE + (1 - HAND_SHARE) * ease((t - T_HAND) / max(0.05, T_45 - T_HAND))
+    return A_START + (45 - A_START) * min(1, p)
 
 def dline(d, p, q, w, a=255, dash=18, gap=12):
     L = math.dist(p, q); k = 0
@@ -87,18 +85,18 @@ def layer(t):
     by = c[1] + R * 0.55; half = math.sqrt(R * R - (R * 0.55) ** 2)
     px = c[0] + half * 0.62
     # base punteada (la pantalla), se dibuja de derecha a izquierda
-    gb = ease((t - T_IN) / 0.2)
+    gb = ease((t - T_IN) / 0.3)
     dline(d, (c[0] + half, by), (c[0] + half - 2 * half * gb, by), 5, int(A * 0.9))
     # plástico: crece desde el pivote y sigue el ángulo
     dx, dy = -math.cos(tr), -math.sin(tr); ox, oy = px - c[0], by - c[1]
     b = 2 * (ox * dx + oy * dy); cc = ox * ox + oy * oy - R * R
-    L = (-b + math.sqrt(b * b - 4 * cc)) / 2 * ease((t - T_IN - 0.05) / 0.15)
+    L = (-b + math.sqrt(b * b - 4 * cc)) / 2 * ease((t - T_IN - 0.08) / 0.3)
     tip = (px + dx * L, by + dy * L)
     locked = t >= T_45
     d.line([(px, by), tip], fill=WH + (A,), width=8 if locked else 6)
     d.arc([px - 70, by - 70, px + 70, by + 70], 180, 180 + th, fill=WH + (A,), width=4)
     # cateto punteado que cierra el triángulo
-    gc = ease((t - T_IN - 0.12) / 0.25)
+    gc = ease((t - T_IN - 0.25) / 0.4)
     if gc > 0 and L > 1:
         dline(d, tip, (tip[0], tip[1] + (by - tip[1]) * gc), 5, A)
     if locked:

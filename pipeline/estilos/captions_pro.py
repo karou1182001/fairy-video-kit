@@ -47,7 +47,7 @@ RESERVED = [
     # cuando se agregue y el video baje, poner y=990 (justo debajo de la pantalla).
     (49, 61, (0, 0, W, 930), (LEFT, RIGHT), None),
     (137, 142, (0, 0, W, 930), (LEFT, RIGHT), None),
-    (76, 83, (180, 1020, 900, 1520), (LEFT, RIGHT), None),  # diagrama de 45° sobre el bowl
+    (76, 83, (260, 720, W, 1270), (LEFT, RIGHT), None),  # diagrama de 45° sobre el globo (diagrama_45.py)
     (155, 166, (60, 300, 480, 1100), (500, RIGHT), None),   # celular con Spotify arriba a la izquierda
 ]
 

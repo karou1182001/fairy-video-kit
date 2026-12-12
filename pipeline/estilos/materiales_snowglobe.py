@@ -18,9 +18,9 @@ CLIP_T0 = 2.60                 # de dónde se toma el pedazo de la toma nueva (l
 GRADE = "crop=iw:iw*16/9,scale=1080:1920:flags=lanczos,hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.55:5:5:0"   # 4K → 1080 nítido y limpio
 REF_T = [17.5, 19.0, 22.0, 23.0, 38.0]   # tomas vecinas: los colores se igualan a estas
 LUM_MATCH = 0.25                          # el brillo solo se acerca un poco (que se vean los materiales de abajo)
-FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 36)   # un poco más gruesita: para pausar y leer
+FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 34)   # un poco más gruesita: para pausar y leer
 # (texto, punto sobre el objeto, posición del texto, alineación) en el primer cuadro
-LABELS = [('iPad with\nyour video/app', (330, 640),  (110, 720),  'l'),   # debajo del caption "You would need…"
+LABELS = [('iPad with\nyour video/app', (770, 470),  (805, 440),  'l'),   # en la madera, a la derecha del iPad (se lee mejor que sobre la nieve)
           ('glass bowl',          (930, 980),  (820, 860),  'l'),
           ('tape',                (150, 1180), (70, 1290),  'l'),
           ('clear plastic sheet', (330, 1345), (70, 1400),  'l'),

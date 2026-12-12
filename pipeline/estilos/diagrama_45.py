@@ -86,7 +86,8 @@ def layer(t):
     px = c[0] + half * 0.62
     # base punteada (la pantalla), se dibuja de derecha a izquierda
     gb = ease((t - T_IN) / 0.3)
-    dline(d, (c[0] + half, by), (c[0] + half - 2 * half * gb, by), 5, int(A * 0.9))
+    xr = min(c[0] + half, px + 60, 900)   # sin entrar en la columna de íconos de IG
+    dline(d, (xr, by), (xr - (xr - (c[0] - half)) * gb, by), 5, int(A * 0.9))
     # plástico: crece desde el pivote y sigue el ángulo
     dx, dy = -math.cos(tr), -math.sin(tr); ox, oy = px - c[0], by - c[1]
     b = 2 * (ox * dx + oy * dy); cc = ox * ox + oy * oy - R * R

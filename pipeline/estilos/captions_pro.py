@@ -32,7 +32,8 @@ SHOTS = [(0.0, 'globo_cerca'), (8.79, 'charla'), (16.13, 'compu'), (20.55, 'mate
 PREF = {'globo_cerca': 960, 'charla': 1330, 'compu': 1360, 'materiales': 560, 'bowl': 1420,
         'globo_medio': 1060, 'demo': 560}
 ISLAND_SHOTS = {'globo_cerca', 'globo_medio', 'demo'}
-HIDE = {21}   # "45 degrees" no sale como caption: lo dice el diagrama de 45° (diagrama_45.py)
+HIDE = {21,   # "45 degrees" no sale como caption: lo dice el diagrama de 45° (diagrama_45.py)
+        13, 14, 31, 32, 33, 34, 35}   # prompts dichos en voz alta: ya se escriben en la pantalla de Claude (claude_pantalla.py)
 PREF_CHUNK = {20: 330, 21: 360}   # "You have to put it at / 45 degrees": arriba, sobre la cabeza (abajo va el diagrama)
 
 def shot_at(t):
@@ -46,8 +47,8 @@ def shot_at(t):
 RESERVED = [
     # web de Claude arriba. Mientras la pantalla no exista, y=None (texto bajo la cara);
     # cuando se agregue y el video baje, poner y=990 (justo debajo de la pantalla).
-    (49, 61, (0, 0, W, 930), (LEFT, RIGHT), None),
-    (137, 142, (0, 0, W, 930), (LEFT, RIGHT), None),
+    (49, 68, (0, 0, W, 950), (LEFT, RIGHT), 1000),    # pantalla de Claude arriba (claude_pantalla.py): texto justo debajo
+    (137, 151, (0, 0, W, 950), (LEFT, RIGHT), 1000),
     (76, 83, (260, 720, W, 1270), (LEFT, RIGHT), None),  # diagrama de 45° sobre el globo (diagrama_45.py)
     (155, 174, (40, 280, 500, 510), (500, RIGHT), 395),   # cuadrito de Spotify arriba a la izquierda (spotify_card.py); texto a su derecha
 ]
@@ -60,7 +61,7 @@ CHUNKS = [
     (35, 36, HERO, {36}), (37, 40, N, {40}),
     (41, 44, N, set()), (45, 48, HERO, {47, 48}),
     (49, 51, N, {51}), (52, 57, N, {55}), (58, 61, N, {60, 61}),
-    (62, 65, N, {64, 65}), (66, 68, HERO, {67, 68}),
+    (62, 65, N, {64, 65}), (66, 68, N, {67, 68}),
     (69, 71, N, set()), (72, 73, N, set()), (74, 75, HERO, {75}),
     (76, 81, N, set()), (82, 83, HERO, {82, 83}),
     (84, 84, BOOM, {84}), (85, 88, N, {87, 88}),
@@ -68,7 +69,7 @@ CHUNKS = [
     (101, 105, N, {105}), (106, 110, N, {108}), (111, 113, N, {113}),
     (114, 118, N, {118}), (119, 123, N, {122, 123}), (124, 129, N, set()), (130, 133, N, set()), (134, 136, N, {136}),
     (137, 139, N, {137}), (140, 142, N, {142}),
-    (143, 147, N, {147}), (148, 151, HERO, {150, 151}),
+    (143, 147, N, {147}), (148, 151, N, {150, 151}),
     (152, 154, N, set()), (155, 158, N, {158}), (159, 162, N, {161, 162}), (163, 164, N, set()), (165, 166, N, set()),
     (167, 170, N, {169}), (171, 174, N, {172}), (175, 177, N, {177}),
     (178, 182, N, {180}), (183, 184, FINAL, {183, 184}),

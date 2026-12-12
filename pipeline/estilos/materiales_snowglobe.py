@@ -21,7 +21,7 @@ GRADE = ("crop=iw:iw*16/9,scale=1080:1920:flags=lanczos,hqdn3d=2:2:3:3,"
          "curves=master='0/0.02 0.25/0.24 0.6/0.64 1/0.97'")   # más luz y más cálido (amarillito): que se vean los de abajo
 FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 36)   # un poco más gruesita: para pausar y leer
 # (texto, punto sobre el objeto, posición del texto, alineación) en el primer cuadro
-LABELS = [('iPad with\nyour video/app', (330, 560),  (110, 640),  'l'),
+LABELS = [('iPad with\nyour video/app', (330, 640),  (110, 720),  'l'),   # debajo del caption "You would need…"
           ('glass bowl',          (930, 980),  (820, 860),  'l'),
           ('tape',                (150, 1180), (70, 1290),  'l'),
           ('clear plastic sheet', (330, 1345), (70, 1400),  'l'),

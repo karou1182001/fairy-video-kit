@@ -1,7 +1,7 @@
 """Reemplaza la toma de los materiales (reel "snow globe") por la toma nueva.
 
-Misma duración que la original, color tipo película (más oscuro, cálido, contraste suave,
-viñeta, brillo de la pantalla del iPad como fuente de luz, grano fino) y los nombres de
+Misma duración que la original, con los mismos colores que las otras tomas (se iguala el
+tono y la temperatura en Lab con tomas vecinas; el brillo casi no se toca) y los nombres de
 los materiales al ladito, delicados: punto + línea fina + texto Inter Light en blanco.
 Las etiquetas siguen el pequeño movimiento de la cámara. Se queda el audio original.
 
@@ -15,10 +15,9 @@ BASE, CLIP, OUT = sys.argv[1:4]
 W, H, FPS = 1080, 1920, 30
 F0, F1 = 614, 646              # cuadros de la toma original (20.467–21.533 s)
 CLIP_T0 = 2.60                 # de dónde se toma el pedazo de la toma nueva (la isla quieta)
-GRADE = ("crop=iw:iw*16/9,scale=1080:1920:flags=lanczos,hqdn3d=2:2:3:3,"
-         "eq=brightness=0.03:contrast=1.10:saturation=0.95:gamma=1.08,"
-         "colorbalance=rs=0.07:gs=0.02:bs=-0.08:rm=0.10:gm=0.03:bm=-0.08:rh=0.05:gh=0.02:bh=-0.04,"
-         "curves=master='0/0.02 0.25/0.24 0.6/0.64 1/0.97'")   # más luz y más cálido (amarillito): que se vean los de abajo
+GRADE = "crop=iw:iw*16/9,scale=1080:1920:flags=lanczos,hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.55:5:5:0"   # 4K → 1080 nítido y limpio
+REF_T = [17.5, 19.0, 22.0, 23.0, 38.0]   # tomas vecinas: los colores se igualan a estas
+LUM_MATCH = 0.25                          # el brillo solo se acerca un poco (que se vean los materiales de abajo)
 FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 36)   # un poco más gruesita: para pausar y leer
 # (texto, punto sobre el objeto, posición del texto, alineación) en el primer cuadro
 LABELS = [('iPad with\nyour video/app', (330, 640),  (110, 720),  'l'),   # debajo del caption "You would need…"
@@ -38,21 +37,23 @@ shift = [(0.0, 0.0)]
 for f in frames[1:]:
     (dx, dy), _ = cv2.phaseCorrelate(g0, cv2.cvtColor(f, cv2.COLOR_RGB2GRAY).astype(np.float32)); shift.append((dx, dy))
 
-# luz de película: la pantalla del iPad ilumina, las esquinas de abajo caen a sombra
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-light = 0.86 + 0.32 * np.exp(-(((xx - 430) / 800) ** 2 + ((yy - 420) / 1300) ** 2))   # la pantalla ilumina, pero abajo también se ve
-light = np.clip(light, 0, 1.08)[..., None]
-rng = np.random.default_rng(3)
-
 def ease(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+
+def lab_stats(imgs):
+    L = np.concatenate([cv2.cvtColor(i, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32) for i in imgs])
+    return L.mean(0), L.std(0)
+def grab_ref(t):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', BASE, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+                       capture_output=True).stdout
+    return np.frombuffer(r, np.uint8).reshape(H, W, 3)
+RM, RS = lab_stats([grab_ref(t) for t in REF_T])
+CM, CS = lab_stats(frames[::4])
+TM = np.array([CM[0] + (RM[0] - CM[0]) * LUM_MATCH, RM[1], RM[2]])          # tono y temperatura de las otras tomas
+TS = np.array([CS[0], CS[1] + (RS[1] - CS[1]) * 0.8, CS[2] + (RS[2] - CS[2]) * 0.8])
 def grade(f):
-    x = f.astype(np.float32) * light
-    lum = x.mean(2)
-    bright = np.where(lum[..., None] > 175, x, 0).astype(np.uint8)
-    bloom = cv2.GaussianBlur(bright, (0, 0), 22).astype(np.float32)
-    x = 255 - (255 - x) * (255 - bloom * 0.45) / 255          # brillo suave (screen)
-    x += rng.normal(0, 3.2, x.shape[:2])[..., None]          # grano fino
-    return np.clip(x, 0, 255).astype(np.uint8)
+    x = cv2.cvtColor(f, cv2.COLOR_RGB2LAB).astype(np.float32)
+    x = (x - CM) / np.maximum(CS, 1e-3) * TS + TM
+    return cv2.cvtColor(np.clip(x, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
 
 def labels(img, k, dx, dy):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)

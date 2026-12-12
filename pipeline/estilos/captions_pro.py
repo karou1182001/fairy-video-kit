@@ -34,6 +34,7 @@ PREF = {'globo_cerca': 960, 'charla': 1330, 'compu': 1360, 'materiales': 560, 'b
 ISLAND_SHOTS = {'globo_cerca', 'globo_medio', 'demo'}
 HIDE = {21,   # "45 degrees" no sale como caption: lo dice el diagrama de 45° (diagrama_45.py)
         13, 14, 31, 32, 33, 34, 35}   # prompts dichos en voz alta: ya se escriben en la pantalla de Claude (claude_pantalla.py)
+CX_CHUNK = {8: 560}   # "It's December." centrado sobre ella
 PREF_CHUNK = {20: 330, 21: 360}   # "You have to put it at / 45 degrees": arriba, sobre la cabeza (abajo va el diagrama)
 
 def shot_at(t):
@@ -169,7 +170,7 @@ for ci in range(len(CHUNKS)):
     band = res[3] if res else (LEFT, RIGHT)
     lines = layout(ci, band)
     bw, bh = block_size(lines)
-    cx = (band[0] + band[1]) / 2
+    cx = CX_CHUNK.get(ci, (band[0] + band[1]) / 2)
     shot = shot_at((s + e) / 2)
     forb = [res[2]] if res else []
     fixed = res is not None and res[4] is not None

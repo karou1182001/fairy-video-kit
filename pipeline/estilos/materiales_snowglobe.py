@@ -16,12 +16,12 @@ W, H, FPS = 1080, 1920, 30
 F0, F1 = 614, 646              # cuadros de la toma original (20.467–21.533 s)
 CLIP_T0 = 2.60                 # de dónde se toma el pedazo de la toma nueva (la isla quieta)
 GRADE = ("crop=iw:iw*16/9,scale=1080:1920:flags=lanczos,hqdn3d=2:2:3:3,"
-         "eq=brightness=-0.06:contrast=1.18:saturation=0.9:gamma=0.92,"
-         "colorbalance=rs=0.04:bs=-0.05:rm=0.06:gm=0.01:bm=-0.04:rh=0.03:bh=-0.02,"
-         "curves=master='0/0 0.25/0.18 0.6/0.6 1/0.95'")
-FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Light.otf', 36)
+         "eq=brightness=0.03:contrast=1.10:saturation=0.95:gamma=1.08,"
+         "colorbalance=rs=0.07:gs=0.02:bs=-0.08:rm=0.10:gm=0.03:bm=-0.08:rh=0.05:gh=0.02:bh=-0.04,"
+         "curves=master='0/0.02 0.25/0.24 0.6/0.64 1/0.97'")   # más luz y más cálido (amarillito): que se vean los de abajo
+FONT = ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf', 36)   # un poco más gruesita: para pausar y leer
 # (texto, punto sobre el objeto, posición del texto, alineación) en el primer cuadro
-LABELS = [('iPad',                (700, 300),  (840, 280),  'l'),
+LABELS = [('iPad with\nyour video/app', (330, 560),  (110, 640),  'l'),
           ('glass bowl',          (930, 980),  (820, 860),  'l'),
           ('tape',                (150, 1180), (70, 1290),  'l'),
           ('clear plastic sheet', (330, 1345), (70, 1400),  'l'),
@@ -40,7 +40,7 @@ for f in frames[1:]:
 
 # luz de película: la pantalla del iPad ilumina, las esquinas de abajo caen a sombra
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-light = 0.55 + 0.6 * np.exp(-(((xx - 430) / 700) ** 2 + ((yy - 420) / 1100) ** 2))
+light = 0.86 + 0.32 * np.exp(-(((xx - 430) / 800) ** 2 + ((yy - 420) / 1300) ** 2))   # la pantalla ilumina, pero abajo también se ve
 light = np.clip(light, 0, 1.08)[..., None]
 rng = np.random.default_rng(3)
 
@@ -64,7 +64,7 @@ def labels(img, k, dx, dy):
         d.ellipse([px - 5, py - 5, px + 5, py + 5], fill=(255, 255, 255, A))
         ex, ey = (tx - 12, ty + 22)
         d.line([(px, py), (px + (ex - px) * a, py + (ey - py) * a)], fill=(255, 255, 255, int(170 * a)), width=2)
-        d.text((tx, ty + (1 - a) * 8), txt, font=FONT, fill=(255, 255, 255, A))
+        d.multiline_text((tx, ty + (1 - a) * 8), txt, font=FONT, fill=(255, 255, 255, A), spacing=6)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sh.putalpha(lay.split()[3].filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.6)))
     img.alpha_composite(sh); img.alpha_composite(lay)
 

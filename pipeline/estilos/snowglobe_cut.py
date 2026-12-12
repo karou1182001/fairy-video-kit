@@ -28,6 +28,12 @@ SEGS = [
 ]
 # segmentos que siguen a otro de la misma toma alternan zoom para esconder el corte (zoom_base)
 
+# Sincronía labios/voz: el video arranca en un cuadro exacto del original (24 fps) y el audio se corta
+# desde ESE mismo cuadro. Antes el audio salía del tiempo pedido y el video del cuadro siguiente: la voz
+# quedaba hasta 1/24 s atrasada. La duración de cada segmento (y la línea de tiempo) no cambia.
+SRC_FPS = eval(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                               "-of", "csv=p=0", SRC], capture_output=True, text=True).stdout.strip())
+
 def nframes(s, e, sp): return round((e - s) / sp * FPS)
 
 def out_times():
@@ -52,7 +58,8 @@ tmp = tempfile.mkdtemp()
 fc = []
 for i, (s, e, sp, z) in enumerate(SEGS):
     n = nframes(s, e, sp); d = n / FPS
-    fc.append(f"[0:v]trim={s}:{e},setpts=(PTS-STARTPTS)/{sp},fps={FPS},tpad=stop_mode=clone:stop=3,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];")
+    k = round(s * SRC_FPS); s = k / SRC_FPS; e = max(e, s + d * sp)   # inicio en cuadro exacto
+    fc.append(f"[0:v]trim=start_frame={k}:end={e + 0.1},setpts=(PTS-STARTPTS)/{sp},fps={FPS},tpad=stop_mode=clone:stop=3,trim=end_frame={n},setpts=PTS-STARTPTS[v{i}];")
     fade = min(0.03, d / 4)
     at = f"atempo={sp}," if sp != 1 else ""
     fc.append(f"[0:a]atrim={s}:{e},asetpts=PTS-STARTPTS,{at}apad=pad_dur=0.2,atrim=end={d:.6f},asetpts=PTS-STARTPTS,afade=t=in:d={fade},afade=t=out:st={d - fade:.6f}:d={fade}[a{i}];")

@@ -65,14 +65,17 @@ for text, a, b in [(P1, 16.80, 18.50), (P2, 35.95, 40.70)]:
         if t - last >= 0.065 + rng.uniform(0, 0.03):      # ritmo humano: no un click por letra
             put(key() * (1.4 if ch == ' ' else 1), t, -16 + rng.uniform(-3, 1)); last = t
 
-put(pop(520, 820, 0.08), 16.15, -26)          # aparece la pantalla de Claude (con el corte)
-put(pop(), 18.70, -22); put(pop(), 40.90, -22)   # Claude responde
+# A ella solo le gustaron el teclado y los whoosh: el resto queda apagado (EXTRAS = True para volverlos a poner)
+EXTRAS = False
 put(whoosh(0.55), 35.55, -24)                  # entra la pantalla de Claude deslizando
 put(whoosh(0.4), 22.80, -30)                   # aparece el diagrama
-put(chime(), 23.80, -21)                       # el ángulo llega a 45°
-put(boom(), 25.30, -12); put(sparkles(), 25.36, -24)   # "Boom!"
-put(pop(600, 900, 0.07), 45.00, -24)           # aparece el cuadrito de Spotify
-for t in (45.22, 48.62, 51.12): put(pop(1100, 1500, 0.05), t, -25)   # cambia la canción
+if EXTRAS:
+  put(pop(520, 820, 0.08), 16.15, -26)          # aparece la pantalla de Claude (con el corte)
+  put(pop(), 18.70, -22); put(pop(), 40.90, -22)   # Claude responde
+  put(chime(), 23.80, -21)                       # el ángulo llega a 45°
+  put(boom(), 25.30, -12); put(sparkles(), 25.36, -24)   # "Boom!"
+  put(pop(600, 900, 0.07), 45.00, -24)           # aparece el cuadrito de Spotify
+  for t in (45.22, 48.62, 51.12): put(pop(1100, 1500, 0.05), t, -25)   # cambia la canción
 
 pk = np.abs(mix).max()
 if pk > db(-3): mix *= db(-3) / pk

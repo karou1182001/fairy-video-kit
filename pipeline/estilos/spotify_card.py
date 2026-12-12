@@ -11,8 +11,9 @@ import math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-SRC, OUT = sys.argv[1:3]
-COVERS = sys.argv[3] if len(sys.argv) > 3 else None
+MAIN = __name__ == '__main__'
+SRC, OUT = (sys.argv[1:3] if MAIN else (None, None))
+COVERS = sys.argv[3] if MAIN and len(sys.argv) > 3 else None
 W, H, FPS = 1080, 1920, 30
 FD = '/usr/share/fonts/opentype/inter/'
 WH, GREEN = (255, 255, 255), (30, 215, 96)
@@ -129,17 +130,20 @@ def frame(fr, t):
             signal(fr, (t - (tg - LEAD)) / LEAD, 1 - ease((t - tg) / 0.35) if t > tg else 1)
     return fr
 
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
-                        '-i', '-', '-i', SRC, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
-                        '-pix_fmt', 'yuv420p', '-c:a', 'copy', OUT], stdin=subprocess.PIPE)
-n = 0
-while True:
-    buf = dec.stdout.read(W * H * 3)
-    if len(buf) < W * H * 3: break
-    t = n / FPS
-    if T_ON <= t <= T_OFF:
-        buf = frame(Image.frombytes('RGB', (W, H), buf).convert('RGBA'), t).convert('RGB').tobytes()
-    enc.stdin.write(buf); n += 1
-enc.stdin.close(); enc.wait()
-print('listo', OUT, n, 'cuadros')
+def main():
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
+                            '-i', '-', '-i', SRC, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+                            '-pix_fmt', 'yuv420p', '-c:a', 'copy', OUT], stdin=subprocess.PIPE)
+    n = 0
+    while True:
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        t = n / FPS
+        if T_ON <= t <= T_OFF:
+            buf = frame(Image.frombytes('RGB', (W, H), buf).convert('RGBA'), t).convert('RGB').tobytes()
+        enc.stdin.write(buf); n += 1
+    enc.stdin.close(); enc.wait()
+    print('listo', OUT, n, 'cuadros')
+
+if MAIN: main()

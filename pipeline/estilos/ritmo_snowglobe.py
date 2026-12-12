@@ -6,6 +6,8 @@ ya terminado en la línea de tiempo del corte (antes de inicio_snowglobe.py), as
 escenas y sonidos se frenan junto con la voz y siguen calzando. Cortes en cuadro exacto: los labios
 siguen sincronizados.
 
+Además, las frases de NORMAL quedan a la velocidad real en que ella habló.
+
 Uso: python3 ritmo_snowglobe.py entrada.mp4 salida.mp4 [cuanto=0.5]
   cuanto: qué parte de la aceleración se quita (0 = igual que antes, 1 = velocidad normal).
 """
@@ -18,17 +20,24 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'snowglobe_c
 SEGS = ast.literal_eval(src.split('SEGS = ', 1)[1].split(']', 1)[0] + ']')
 NF = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries',
                          'stream=nb_read_packets', '-of', 'csv=p=0', SRC], capture_output=True, text=True).stdout)
-parts, f0 = [], 0
+# frases que ella pidió a velocidad real (tiempos del corte, es decir de la entrada de este paso)
+NORMAL = [
+    (12.53, 13.63),   # "I was like, It's December."
+    (38.45, 40.90),   # "shows a video based on it, and then goes back to the island."
+]
+fac, f0 = [1.0] * NF, 0
 for s, e, sp, z in SEGS:
     n = round((e - s) / sp * FPS)
     new = 1 + (sp - 1) * (1 - CUANTO)
-    parts.append((f0, f0 + n, sp / new)); f0 += n
-parts[-1] = (parts[-1][0], NF, parts[-1][2])            # el último llega hasta el final real del archivo
-# junta tramos vecinos con el mismo factor (menos cortes)
+    for j in range(f0, min(f0 + n, NF)): fac[j] = sp / new
+    for a, b in NORMAL:                                  # dentro de la frase: sin ninguna aceleración
+        for j in range(max(f0, round(a * FPS)), min(f0 + n, round(b * FPS), NF)): fac[j] = sp
+    f0 += n
+# tramos seguidos con el mismo factor
 merged = []
-for a, b, k in parts:
-    if merged and abs(merged[-1][2] - k) < 1e-9: merged[-1] = (merged[-1][0], b, k)
-    else: merged.append((a, b, k))
+for j, k in enumerate(fac):
+    if merged and abs(merged[-1][2] - k) < 1e-9: merged[-1] = (merged[-1][0], j + 1, k)
+    else: merged.append((j, j + 1, k))
 fc = []
 for i, (a, b, k) in enumerate(merged):
     m = round((b - a) * k)

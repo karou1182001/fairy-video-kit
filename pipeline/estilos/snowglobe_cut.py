@@ -11,7 +11,7 @@ W, H, FPS = 1080, 1920, 30
 # (inicio, fin, velocidad, zoom_base) en segundos del video original
 SEGS = [
     (0.00, 2.86, 1.00, 1.00),   # I built a snow globe that connects to my Spotify,
-    (3.14, 8.80, 1.00, 1.10),   # but this island inside it is not real. (+ levanta el globo)  [jump cut -> zoom]
+    (3.14, 8.80, 1.00, 1.00),   # but this island inside it is not real. (+ levanta el globo)  (sin zoom: a ella no le gusta en el inicio)
     (8.80, 14.40, 1.10, 1.00),  # I missed doing tech just for fun ... is December?
     (14.60, 16.08, 1.10, 1.12), # Let's add some magic.
     (16.08, 22.58, 1.15, 1.00), # Let me show you how I made it. I asked Claude ... Pepper's ghost.
@@ -67,7 +67,6 @@ def zoom_at(t):
     z = 1.0
     for o0, o1, s, sp, zb in MAP:
         if o0 <= t < o1: z = zb
-    if t < HOOK_END: z *= 1.0 + 0.05 * t / HOOK_END                       # gancho: empuje lento
     if BOOM <= t < BOOM + 0.9:                                           # Boom!: punch rápido que se relaja
         k = (t - BOOM) / 0.9
         z *= 1.0 + 0.18 * (1 - k) ** 2
